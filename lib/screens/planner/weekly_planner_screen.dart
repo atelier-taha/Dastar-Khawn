@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import '../menu/catalog.dart';
+import '../plans/custom_weekly_plan_screen.dart';
+import '../../utils/my_plans_store.dart';
+import '../../widgets/empty_state.dart';
+import '../../widgets/loading_indicator.dart';
 
 class WeeklyPlannerScreen extends StatefulWidget {
   static const routeName = '/planner';
@@ -9,106 +14,185 @@ class WeeklyPlannerScreen extends StatefulWidget {
 }
 
 class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
-  final _days = const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  final Map<String, List<String>> _selections = {};
+  bool _loading = true;
+  CustomWeeklyPlan? _currentPlan;
 
-  void _addItem(String day) async {
-    final item = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) {
-        final sample = const [
-          'Chicken Biryani',
-          'Daal Tadka',
-          'Chicken Karahi',
-          'Kheer',
-        ];
-        return ListView(
-          children: [
-            const ListTile(title: Text('Select item')),
-            for (final s in sample)
-              ListTile(
-                leading: const Icon(Icons.fastfood),
-                title: Text(s),
-                onTap: () => Navigator.pop(context, s),
-              ),
-          ],
-        );
-      },
-    );
-    if (item != null) {
-      setState(() {
-        _selections.putIfAbsent(day, () => []);
-        _selections[day]!.add(item);
-      });
-    }
+  @override
+  void initState() {
+    super.initState();
+    _loadPlan();
+  }
+
+  Future<void> _loadPlan() async {
+    setState(() => _loading = true);
+    final plan = await MyPlansStore.loadCurrentWeek();
+    if (!mounted) return;
+    setState(() {
+      _currentPlan = plan;
+      _loading = false;
+    });
+  }
+
+  String _formatHour(int? h) {
+    if (h == null) return 'Not set';
+    final t = TimeOfDay(hour: h, minute: 0);
+    return MaterialLocalizations.of(context).formatTimeOfDay(t, alwaysUse24HourFormat: false);
   }
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(12),
-      children: [
-        const Text('Build your weekly menu',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: _days.map((d) {
-            final items = _selections[d] ?? [];
-            return SizedBox(
-              width: 160,
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(12.0),
-                  child: Column(
+    final scheme = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('My Weekly Schedule'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Refresh',
+            onPressed: _loadPlan,
+          ),
+          if (_currentPlan != null)
+            IconButton(
+              icon: const Icon(Icons.edit),
+              tooltip: 'Edit Plan',
+              onPressed: () async {
+                await Navigator.of(context).pushNamed(CustomWeeklyPlanScreen.routeName);
+                _loadPlan();
+              },
+            ),
+        ],
+      ),
+      body: _loading
+          ? const LoadingIndicator(label: 'Loading schedule...')
+          : _currentPlan == null
+              ? EmptyState(
+                  icon: Icons.calendar_month,
+                  title: 'No Active Meal Plan',
+                  message:
+                      'You do not have a meal plan scheduled for this week. Build your custom plan or choose a weekly package to start receiving meals!',
+                  actionLabel: 'Create Weekly Plan',
+                  onAction: () async {
+                    await Navigator.of(context).pushNamed(CustomWeeklyPlanScreen.routeName);
+                    _loadPlan();
+                  },
+                )
+              : RefreshIndicator(
+                  onRefresh: _loadPlan,
+                  child: ListView(
+                    padding: const EdgeInsets.all(16),
                     children: [
-                      Row(
-                        children: [
-                          Text(d, style: const TextStyle(fontWeight: FontWeight.bold)),
-                          const Spacer(),
-                          IconButton(
-                            onPressed: () => _addItem(d),
-                            icon: const Icon(Icons.add),
-                            tooltip: 'Add item',
+                      // Timing Card
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16.0),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        const Icon(Icons.wb_sunny_outlined, size: 18, color: Colors.amber),
+                                        const SizedBox(width: 6),
+                                        Text('Breakfast: ${_formatHour(_currentPlan?.breakfastHour)}',
+                                            style: const TextStyle(fontWeight: FontWeight.w600)),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Row(
+                                      children: [
+                                        const Icon(Icons.nights_stay_outlined, size: 18, color: Colors.indigo),
+                                        const SizedBox(width: 6),
+                                        Text('Dinner: ${_formatHour(_currentPlan?.dinnerHour)}',
+                                            style: const TextStyle(fontWeight: FontWeight.w600)),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              OutlinedButton.icon(
+                                onPressed: () async {
+                                  await Navigator.of(context).pushNamed(CustomWeeklyPlanScreen.routeName);
+                                  _loadPlan();
+                                },
+                                icon: const Icon(Icons.edit, size: 16),
+                                label: const Text('Edit'),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
-                      if (items.isEmpty)
-                        const Padding(
-                          padding: EdgeInsets.only(top: 8.0),
-                          child: Text('No items yet', style: TextStyle(color: Colors.grey)),
-                        ),
-                      for (final it in items)
-                        ListTile(
-                          dense: true,
-                          leading: const Icon(Icons.fastfood, size: 20),
-                          title: Text(it),
-                          trailing: IconButton(
-                            icon: const Icon(Icons.close),
-                            onPressed: () => setState(() => items.remove(it)),
+                      const SizedBox(height: 12),
+
+                      // Days
+                      ...kWeekDays.map((d) {
+                        final dp = _currentPlan?.days[d] ?? const DayPlan();
+                        final bf = Catalog.byId(dp.breakfastId);
+                        final dn = Catalog.byId(dp.dinnerId);
+
+                        return Card(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  d,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                    color: scheme.primary,
+                                  ),
+                                ),
+                                const Divider(height: 16),
+                                Row(
+                                  children: [
+                                    const Icon(Icons.wb_sunny, size: 16, color: Colors.amber),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        bf != null ? bf.name : 'No breakfast selected',
+                                        style: TextStyle(
+                                          fontWeight: bf != null ? FontWeight.w600 : FontWeight.normal,
+                                          color: bf != null ? scheme.onSurface : scheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ),
+                                    if (bf != null)
+                                      Text('${bf.calories} cal',
+                                          style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Row(
+                                  children: [
+                                    const Icon(Icons.nights_stay, size: 16, color: Colors.indigo),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        dn != null ? dn.name : 'No dinner selected',
+                                        style: TextStyle(
+                                          fontWeight: dn != null ? FontWeight.w600 : FontWeight.normal,
+                                          color: dn != null ? scheme.onSurface : scheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ),
+                                    if (dn != null)
+                                      Text('${dn.calories} cal',
+                                          style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
+                        );
+                      }),
                     ],
                   ),
                 ),
-              ),
-            );
-          }).toList(),
-        ),
-        const SizedBox(height: 24),
-        FilledButton.icon(
-          onPressed: () {
-            // TODO: Save to Firestore later
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Weekly plan saved (local demo)')),
-            );
-          },
-          icon: const Icon(Icons.save),
-          label: const Text('Save Plan'),
-        ),
-      ],
     );
   }
 }

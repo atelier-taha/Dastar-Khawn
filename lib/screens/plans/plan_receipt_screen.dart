@@ -1,5 +1,6 @@
-import 'package:dastar_khaw_1/screens/menu/catalog.dart';
 import 'package:flutter/material.dart';
+import '../menu/catalog.dart';
+import '../../utils/formatters.dart';
 import '../../utils/my_plans_store.dart';
 
 class PlanReceiptArgs {
@@ -15,6 +16,8 @@ class PlanReceiptScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     // Build line items and totals
     int totalCents = 0;
     int mealsCount = 0;
@@ -37,7 +40,6 @@ class PlanReceiptScreen extends StatelessWidget {
       }
     }
 
-    // Simple fees/taxes demo (customize if needed)
     final deliveryFeeCents = 0; // weekly delivery included (example)
     final subtotalCents = totalCents;
     final totalPayableCents = subtotalCents + deliveryFeeCents;
@@ -52,9 +54,9 @@ class PlanReceiptScreen extends StatelessWidget {
           children: [
             Card(
               child: ListTile(
-                leading: const Icon(Icons.calendar_month),
+                leading: Icon(Icons.calendar_month, color: scheme.primary),
                 title: Text('Week of ${_weekRange(context)}'),
-                subtitle: Text('Meals selected: $mealsCount'),
+                subtitle: Text('Total meals selected: $mealsCount'),
               ),
             ),
             const SizedBox(height: 12),
@@ -63,7 +65,7 @@ class PlanReceiptScreen extends StatelessWidget {
             ...lineItems.map((li) => Card(
                   child: ListTile(
                     leading: ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(8),
                       child: Image.network(
                         li.item.imageUrl,
                         width: 50,
@@ -72,50 +74,50 @@ class PlanReceiptScreen extends StatelessWidget {
                         errorBuilder: (_, __, ___) => Container(
                           width: 50,
                           height: 50,
-                          color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                          child: const Icon(Icons.image_not_supported),
+                          color: scheme.surfaceContainerHighest,
+                          child: const Icon(Icons.fastfood, size: 24),
                         ),
                       ),
                     ),
                     title: Text('${li.day} • ${li.label}: ${li.item.name}'),
-                    subtitle: Text('₹${(li.item.priceCents / 100).toStringAsFixed(0)} • ${li.item.calories} cal'),
-                    trailing: Icon(Icons.circle, size: 12, color: li.item.veg ? Colors.green : Colors.red),
+                    subtitle: Text('${FM.pkr(li.item.priceCents / 100)} • ${li.item.calories} cal'),
+                    trailing: Icon(
+                      Icons.circle,
+                      size: 12,
+                      color: li.item.veg ? Colors.green : Colors.red,
+                    ),
                   ),
                 )),
 
             const SizedBox(height: 12),
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(12.0),
+                padding: const EdgeInsets.all(16.0),
                 child: Column(
                   children: [
-                    _kv('Subtotal', '₹${(subtotalCents / 100).toStringAsFixed(0)}'),
-                    const SizedBox(height: 6),
-                    _kv('Delivery Fee', '₹${(deliveryFeeCents / 100).toStringAsFixed(0)}'),
-                    const Divider(height: 20),
-                    _kv('Total Payable', '₹${(totalPayableCents / 100).toStringAsFixed(0)}', bold: true),
+                    _kv('Subtotal', FM.pkr(subtotalCents / 100)),
+                    const SizedBox(height: 8),
+                    _kv('Delivery Fee', FM.pkr(deliveryFeeCents / 100)),
+                    const Divider(height: 24),
+                    _kv('Total Payable', FM.pkr(totalPayableCents / 100), bold: true),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: 16),
 
-            // Confirm and Save
-            ElevatedButton.icon(
+            // Confirm and Save button
+            FilledButton.icon(
               onPressed: () async {
                 await MyPlansStore.saveCurrentWeek(days);
                 if (!context.mounted) return;
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(const SnackBar(content: Text('Weekly plan saved')));
-                Navigator.of(context).pop(true); // return success flag
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Weekly plan confirmed and saved!')),
+                );
+                Navigator.of(context).pop(true);
               },
               icon: const Icon(Icons.check_circle),
-              label: const Text('Confirm & Save'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.orange,
-                foregroundColor: Colors.white,
-                minimumSize: const Size.fromHeight(48),
-              ),
+              label: const Text('Confirm & Save Plan'),
             ),
           ],
         ),
@@ -141,8 +143,19 @@ class _LineItem {
 Widget _kv(String k, String v, {bool bold = false}) {
   return Row(
     children: [
-      Expanded(child: Text(k)),
-      Text(v, style: TextStyle(fontWeight: bold ? FontWeight.w700 : FontWeight.w400)),
+      Expanded(
+        child: Text(
+          k,
+          style: TextStyle(fontWeight: bold ? FontWeight.w700 : FontWeight.w400),
+        ),
+      ),
+      Text(
+        v,
+        style: TextStyle(
+          fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
+          fontSize: bold ? 16 : 14,
+        ),
+      ),
     ],
   );
 }

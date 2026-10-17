@@ -81,7 +81,7 @@ class _EditGuestProfileScreenState extends State<EditGuestProfileScreen> {
             decoration: BoxDecoration(
               color: scheme.surface,
               borderRadius: BorderRadius.circular(16),
-              boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 12)],
+              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 12)],
             ),
             padding: const EdgeInsets.all(16),
             child: Form(
@@ -137,16 +137,10 @@ class _EditGuestProfileScreenState extends State<EditGuestProfileScreen> {
                     validator: _phoneValidator,
                     keyboardType: TextInputType.phone,
                   ),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
+                  const SizedBox(height: 20),
+                  FilledButton(
                     onPressed: _save,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.orange,
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size.fromHeight(48),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                    child: const Text('Save'),
+                    child: const Text('Save Profile'),
                   ),
                 ],
               ),

@@ -1,9 +1,9 @@
-import 'package:dastar_khaw_1/screens/auth/edit_guest_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../../services/auth_service.dart';
 import '../../utils/session.dart';
 import '../../utils/guest_profile_store.dart';
-//import 'edit_guest_profile_screen.dart';
+import 'edit_guest_screen.dart';
 import 'login_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -28,12 +28,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _load() async {
     final isGuest = await Session.isGuest();
-    User? user;
-    try {
-      user = FirebaseAuth.instance.currentUser;
-    } catch (_) {
-      user = null;
-    }
+    final user = AuthService.currentFirebaseUser;
     GuestProfile guest = const GuestProfile();
     if (isGuest || user == null) {
       guest = await GuestProfileStore.load();
@@ -47,14 +42,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _signOut() async {
-    try {
-      if (_isGuest) {
-        await Session.setGuest(false);
-      } else {
-        await FirebaseAuth.instance.signOut();
-        await Session.setGuest(false);
-      }
-    } catch (_) {}
+    await AuthService.signOut();
     if (!mounted) return;
     Navigator.of(context).pushNamedAndRemoveUntil(LoginScreen.routeName, (route) => false);
   }
@@ -111,7 +99,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [Color(0xFFFF6F00), Color(0xFFFF8A65)],
+                        colors: [Color(0xFFF59E0B), Color(0xFFFBBF24)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -120,13 +108,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         bottomRight: Radius.circular(24),
                       ),
                     ),
-                    child: Column(
+                    child: const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
+                      children: [
                         Text('Profile',
-                            style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700)),
+                            style: TextStyle(color: Color(0xFF1E293B), fontSize: 20, fontWeight: FontWeight.w800)),
                         SizedBox(height: 6),
-                        Text('Manage your account', style: TextStyle(color: Colors.white70)),
+                        Text('Manage your account', style: TextStyle(color: Color(0xFF475569), fontWeight: FontWeight.w500)),
                       ],
                     ),
                   ),
@@ -206,7 +194,7 @@ class _ProfileCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surface,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 12)],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 12)],
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -216,10 +204,10 @@ class _ProfileCard extends StatelessWidget {
             children: [
               avatarUrl != null
                   ? CircleAvatar(radius: 26, backgroundImage: NetworkImage(avatarUrl!))
-                  : const CircleAvatar(
+                  : CircleAvatar(
                       radius: 26,
-                      backgroundColor: Colors.orange,
-                      child: Icon(Icons.restaurant_menu, color: Colors.white),
+                      backgroundColor: scheme.primary,
+                      child: const Icon(Icons.restaurant_menu, color: Color(0xFF1E293B)),
                     ),
               const SizedBox(width: 12),
               Expanded(
@@ -301,7 +289,7 @@ class _HostelInfoCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surface,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10)],
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -360,46 +348,51 @@ class _SettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)],
-      ),
-      child: Column(
-        children: [
-          ListTile(
-            leading: const Icon(Icons.person_outline, color: Colors.blue),
-            title: const Text('Edit Profile'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: onEdit,
-          ),
-          const Divider(height: 0),
-          ListTile(
-            leading: const Icon(Icons.place_outlined, color: Colors.green),
-            title: const Text('Delivery Address'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => ScaffoldMessenger.of(context)
-                .showSnackBar(const SnackBar(content: Text('Delivery Address (demo)'))),
-          ),
-          const Divider(height: 0),
-          ListTile(
-            leading: const Icon(Icons.credit_card, color: Colors.purple),
-            title: const Text('Payment Methods'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => ScaffoldMessenger.of(context)
-                .showSnackBar(const SnackBar(content: Text('Payment Methods (demo)'))),
-          ),
-          const Divider(height: 0),
-          ListTile(
-            leading: Icon(Icons.logout, color: Colors.red),
-            title: Text(isGuest ? 'Exit Guest Mode' : 'Sign out',
-                style: const TextStyle(color: Colors.red)),
-            trailing: const Icon(Icons.chevron_right, color: Colors.red),
-            onTap: onSignOut,
-          ),
-        ],
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      elevation: 1,
+      shadowColor: Colors.black.withValues(alpha: 0.08),
+      clipBehavior: Clip.antiAlias,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Column(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.person_outline, color: Colors.blue),
+              title: const Text('Edit Profile'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: onEdit,
+            ),
+            const Divider(height: 0),
+            ListTile(
+              leading: const Icon(Icons.place_outlined, color: Colors.green),
+              title: const Text('Delivery Address'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => ScaffoldMessenger.of(context)
+                  .showSnackBar(const SnackBar(content: Text('Delivery Address (demo)'))),
+            ),
+            const Divider(height: 0),
+            ListTile(
+              leading: const Icon(Icons.credit_card, color: Colors.purple),
+              title: const Text('Payment Methods'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => ScaffoldMessenger.of(context)
+                  .showSnackBar(const SnackBar(content: Text('Payment Methods (demo)'))),
+            ),
+            const Divider(height: 0),
+            ListTile(
+              leading: const Icon(Icons.logout, color: Colors.red),
+              title: Text(isGuest ? 'Exit Guest Mode' : 'Sign out',
+                  style: const TextStyle(color: Colors.red)),
+              trailing: const Icon(Icons.chevron_right, color: Colors.red),
+              onTap: onSignOut,
+            ),
+          ],
+        ),
       ),
     );
   }

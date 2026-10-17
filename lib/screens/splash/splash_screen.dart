@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/app_logo.dart';
 
 class SplashScreen extends StatelessWidget {
   static const routeName = '/splash';
@@ -12,10 +13,13 @@ class SplashScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.restaurant_menu, size: 72),
+              AppLogo(size: 80, showTitle: false),
               SizedBox(height: 16),
-              Text('Dastar Khawn', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-              SizedBox(height: 12),
+              Text(
+                'Dastar Khawn',
+                style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+              ),
+              SizedBox(height: 16),
               CircularProgressIndicator(),
             ],
           ),

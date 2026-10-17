@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../theme/colors.dart';
+import '../../utils/formatters.dart';
+import '../../widgets/empty_state.dart';
+import 'catalog.dart';
+import 'item_detail_screen.dart';
 
 class MenuArgs {
   final String? initialQuery;
@@ -33,57 +38,22 @@ class _MenuScreenState extends State<MenuScreen> {
     super.dispose();
   }
 
+  List<MenuItem> get _allDishes {
+    return [...breakfastMenu, ...dinnerMenu];
+  }
+
   @override
   Widget build(BuildContext context) {
-    // Sample dishes
-    final dishes = <DishVM>[
-      DishVM(
-        title: 'Paneer Tikka',
-        description: 'Grilled cottage cheese with Indian spices',
-        priceCents: 15000, // PKR 150
-        rating: 4.7,
-        calories: 280,
-        category: 'Lunch',
-        veg: true,
-        imageUrl: 'https://picsum.photos/seed/paneer_tikka/800/500',
-      ),
-      DishVM(
-        title: 'Aloo Bun',
-        description: 'Soft bun stuffed with spicy potato mix',
-        priceCents: 12000,
-        rating: 4.5,
-        calories: 220,
-        category: 'Breakfast',
-        veg: true,
-        imageUrl: 'https://picsum.photos/seed/aloo_bun/800/500',
-      ),
-      DishVM(
-        title: 'Chicken Pulao',
-        description: 'Fragrant rice with tender chicken pieces',
-        priceCents: 18000,
-        rating: 4.6,
-        calories: 350,
-        category: 'Lunch',
-        veg: false,
-        imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQOTMXh1sIq0vF56EditTNUziSGM3ezohTaaw&s0',
-      ),
-      DishVM(
-        title: 'Anda Kofta',
-        description: 'Egg kofta in rich gravy',
-        priceCents: 16000,
-        rating: 4.3,
-        calories: 310,
-        category: 'Dinner',
-        veg: false,
-        imageUrl: 'https://www.chilitochoc.com/wp-content/uploads/2020/03/kofta-curry-3.jpg',
-      ),
-    ];
+    final scheme = Theme.of(context).colorScheme;
+    final all = _allDishes;
 
-    final filtered = dishes.where((d) {
-      final matchesCategory = _category == 'All' || d.category == _category;
+    final filtered = all.where((d) {
+      final matchesCategory = _category == 'All' ||
+          d.category.toLowerCase() == _category.toLowerCase();
       final q = _search.text.trim().toLowerCase();
-      final matchesQuery =
-          q.isEmpty || d.title.toLowerCase().contains(q) || d.description.toLowerCase().contains(q);
+      final matchesQuery = q.isEmpty ||
+          d.name.toLowerCase().contains(q) ||
+          d.category.toLowerCase().contains(q);
       return matchesCategory && matchesQuery;
     }).toList();
 
@@ -91,13 +61,13 @@ class _MenuScreenState extends State<MenuScreen> {
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
-            // Gradient header with title, subtitle, actions and search
+            // Gradient header with search
             SliverToBoxAdapter(
               child: Container(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Color(0xFFFF8A00), Color(0xFFFF3D3D)],
+                    colors: [Color(0xFFF59E0B), Color(0xFFFBBF24)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -110,39 +80,36 @@ class _MenuScreenState extends State<MenuScreen> {
                   children: [
                     Row(
                       children: [
+                        IconButton(
+                          icon: const Icon(Icons.arrow_back, color: Color(0xFF1E293B)),
+                          onPressed: () => Navigator.maybePop(context),
+                        ),
                         const Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Explore Menu',
-                                  style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w700)),
-                              SizedBox(height: 4),
-                              Text('Discover delicious meals',
-                                  style: TextStyle(color: Colors.white70)),
+                              Text(
+                                'Explore Menu',
+                                style: TextStyle(
+                                  color: Color(0xFF1E293B),
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              SizedBox(height: 2),
+                              Text(
+                                'Discover delicious hostel meals',
+                                style: TextStyle(color: Color(0xFF475569), fontSize: 13, fontWeight: FontWeight.w500),
+                              ),
                             ],
                           ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.tune, color: Colors.white),
-                          onPressed: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Filters (demo)')),
-                            );
-                          },
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.more_vert, color: Colors.white),
-                          onPressed: () {},
                         ),
                       ],
                     ),
                     const SizedBox(height: 12),
                     Container(
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: scheme.surface,
                         borderRadius: BorderRadius.circular(24),
                       ),
                       child: TextField(
@@ -151,6 +118,15 @@ class _MenuScreenState extends State<MenuScreen> {
                         decoration: InputDecoration(
                           hintText: 'Search dishes...',
                           prefixIcon: const Icon(Icons.search),
+                          suffixIcon: _search.text.isNotEmpty
+                              ? IconButton(
+                                  icon: const Icon(Icons.clear),
+                                  onPressed: () {
+                                    _search.clear();
+                                    setState(() {});
+                                  },
+                                )
+                              : null,
                           border: OutlineInputBorder(
                             borderSide: BorderSide.none,
                             borderRadius: BorderRadius.circular(24),
@@ -164,80 +140,93 @@ class _MenuScreenState extends State<MenuScreen> {
               ),
             ),
 
-            // Category chips row
+            // Category filter chips
             SliverToBoxAdapter(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    _Chip(label: 'All', selected: _category == 'All', onTap: () => _setCat('All')),
-                    _Chip(label: 'Breakfast', emoji: '🍳', selected: _category == 'Breakfast', onTap: () => _setCat('Breakfast')),
-                    _Chip(label: 'Lunch', emoji: '🍛', selected: _category == 'Lunch', onTap: () => _setCat('Lunch')),
-                    _Chip(label: 'Dinner', emoji: '🍽', selected: _category == 'Dinner', onTap: () => _setCat('Dinner')),
-                    _Chip(label: 'Snacks', emoji: '🥟', selected: _category == 'Snacks', onTap: () => _setCat('Snacks')),
+                    _FilterChip(
+                      label: 'All',
+                      selected: _category == 'All',
+                      onTap: () => setState(() => _category = 'All'),
+                    ),
+                    _FilterChip(
+                      label: 'Breakfast',
+                      emoji: '🍳',
+                      selected: _category == 'Breakfast',
+                      onTap: () => setState(() => _category = 'Breakfast'),
+                    ),
+                    _FilterChip(
+                      label: 'Dinner',
+                      emoji: '🍽️',
+                      selected: _category == 'Dinner',
+                      onTap: () => setState(() => _category = 'Dinner'),
+                    ),
                   ],
                 ),
               ),
             ),
 
-            // Count
+            // Count summary
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Text('${filtered.length} items found',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4),
+                child: Text(
+                  '${filtered.length} dishes available',
+                  style: TextStyle(
+                    color: scheme.onSurfaceVariant,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
               ),
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 8)),
+            const SliverToBoxAdapter(child: SizedBox(height: 6)),
 
-            // Dish list
-            SliverList.builder(
-              itemCount: filtered.length,
-              itemBuilder: (ctx, i) => Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6),
-                child: _DishCard(vm: filtered[i]),
+            // Dishes list or empty state
+            if (filtered.isEmpty)
+              const SliverFillRemaining(
+                hasScrollBody: false,
+                child: EmptyState(
+                  icon: Icons.search_off,
+                  title: 'No dishes found',
+                  message: 'Try searching for something else or switch categories.',
+                ),
+              )
+            else
+              SliverList.builder(
+                itemCount: filtered.length,
+                itemBuilder: (ctx, i) => Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6),
+                  child: _DishCard(
+                    item: filtered[i],
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ItemDetailScreen.fromMenuItem(filtered[i]),
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ),
-            ),
             const SliverToBoxAdapter(child: SizedBox(height: 24)),
           ],
         ),
       ),
     );
   }
-
-  void _setCat(String c) => setState(() => _category = c);
 }
 
-class DishVM {
-  final String title;
-  final String description;
-  final int priceCents; // PKR
-  final double rating;
-  final int calories;
-  final String category;
-  final bool veg;
-  final String imageUrl;
-
-  DishVM({
-    required this.title,
-    required this.description,
-    required this.priceCents,
-    required this.rating,
-    required this.calories,
-    required this.category,
-    required this.veg,
-    required this.imageUrl,
-  });
-}
-
-class _Chip extends StatelessWidget {
+class _FilterChip extends StatelessWidget {
   final String label;
   final String? emoji;
   final bool selected;
   final VoidCallback onTap;
 
-  const _Chip({
+  const _FilterChip({
     required this.label,
     this.emoji,
     required this.selected,
@@ -253,23 +242,28 @@ class _Chip extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color: selected ? scheme.surface : scheme.surfaceContainerHighest,
+            color: selected ? scheme.primaryContainer : scheme.surface,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: selected ? Colors.orange : scheme.outlineVariant),
-            boxShadow: selected
-                ? [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 8)]
-                : null,
+            border: Border.all(
+              color: selected ? scheme.primary : scheme.outlineVariant,
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (emoji != null) ...[
-                Text(emoji!, style: const TextStyle(fontSize: 16)),
+                Text(emoji!, style: const TextStyle(fontSize: 14)),
                 const SizedBox(width: 6),
               ],
-              Text(label),
+              Text(
+                label,
+                style: TextStyle(
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: selected ? scheme.onPrimaryContainer : scheme.onSurface,
+                ),
+              ),
             ],
           ),
         ),
@@ -279,149 +273,121 @@ class _Chip extends StatelessWidget {
 }
 
 class _DishCard extends StatelessWidget {
-  final DishVM vm;
-  const _DishCard({required this.vm});
+  final MenuItem item;
+  final VoidCallback onTap;
+
+  const _DishCard({required this.item, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 12)],
-      ),
+    return Card(
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Image with overlays
-          Stack(
-            children: [
-              _NetImage(url: vm.imageUrl, height: 180),
-              Positioned(
-                left: 8,
-                top: 8,
-                child: _VegBadge(veg: vm.veg),
-              ),
-              Positioned(
-                right: 8,
-                top: 8,
-                child: CircleAvatar(
-                  backgroundColor: scheme.surface.withOpacity(0.9),
-                  child: const Icon(Icons.favorite_border),
-                ),
-              ),
-              Positioned(
-                left: 8,
-                bottom: 10,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: scheme.surface.withOpacity(0.95),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.star, color: Colors.orange, size: 16),
-                      const SizedBox(width: 4),
-                      Text(vm.rating.toStringAsFixed(1)),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          // Content
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Image with overlays
+            Stack(
               children: [
-                Text(vm.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                const SizedBox(height: 4),
-                Text(vm.description, style: TextStyle(color: scheme.onSurfaceVariant)),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    const Icon(Icons.local_fire_department, color: Colors.orange, size: 18),
-                    const SizedBox(width: 6),
-                    Text('${vm.calories} calories', style: TextStyle(color: scheme.onSurfaceVariant)),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Text('₹${(vm.priceCents / 100).toStringAsFixed(0)}/item',
-                        style: const TextStyle(color: Color(0xFF2E7D32), fontWeight: FontWeight.w700)),
-                    const Spacer(),
-                    ElevatedButton(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Added ${vm.title}')),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.orange,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                      ),
-                      child: const Text('Add'),
+                SizedBox(
+                  height: 160,
+                  width: double.infinity,
+                  child: Image.network(
+                    item.imageUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
+                      color: scheme.surfaceContainerHighest,
+                      alignment: Alignment.center,
+                      child: Icon(Icons.fastfood, size: 48, color: scheme.primary),
                     ),
-                  ],
+                  ),
+                ),
+                Positioned(
+                  left: 8,
+                  top: 8,
+                  child: Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: item.veg ? AppColors.success : AppColors.danger,
+                        width: 2,
+                      ),
+                    ),
+                    child: Center(
+                      child: Icon(
+                        Icons.circle,
+                        size: 10,
+                        color: item.veg ? AppColors.success : AppColors.danger,
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: 8,
+                  bottom: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: scheme.surface.withValues(alpha: 0.92),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.local_fire_department, color: AppColors.accent, size: 14),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${item.calories} cal',
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
-class _VegBadge extends StatelessWidget {
-  final bool veg;
-  const _VegBadge({required this.veg});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 22,
-      height: 22,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: veg ? Colors.green : Colors.red, width: 2),
-      ),
-      child: Center(
-        child: Icon(Icons.circle, size: 10, color: veg ? Colors.green : Colors.red),
-      ),
-    );
-  }
-}
-
-class _NetImage extends StatelessWidget {
-  final String url;
-  final double height;
-  const _NetImage({required this.url, required this.height});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Image.network(
-      url,
-      height: height,
-      width: double.infinity,
-      fit: BoxFit.cover,
-      errorBuilder: (_, __, ___) => Container(
-        height: height,
-        color: scheme.surfaceContainerHighest,
-        alignment: Alignment.center,
-        child: const Icon(Icons.image_not_supported, color: Colors.grey),
+            // Details
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item.name,
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${FM.pkr(item.priceRs)} / meal',
+                          style: TextStyle(
+                            color: AppColors.success,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: onTap,
+                    icon: const Icon(Icons.info_outline, size: 16),
+                    label: const Text('View'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 
 import 'routes.dart';
+import 'services/auth_service.dart';
 import 'screens/splash/splash_screen.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/home/home_screen.dart';
+import 'theme/app_theme.dart';
 import 'utils/session.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AuthService.initialize();
   runApp(const DastarKhawnApp());
 }
 
@@ -19,10 +22,9 @@ class DastarKhawnApp extends StatelessWidget {
     return MaterialApp(
       title: 'Dastar Khawn',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF00897B)),
-        useMaterial3: true,
-      ),
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: ThemeMode.light,
       home: const SplashGate(),
       onGenerateRoute: AppRoutes.onGenerateRoute,
       routes: AppRoutes.map,

@@ -1,24 +1,7 @@
-/// Centralized menu catalog for breakfast and dinner options.
-/// Each item has id, name, price, calories, image, veg flag, and category.
-class MenuItem {
-  final String id;
-  final String name;
-  final int priceCents; // PKR (e.g., 15000 => PKR 150)
-  final int calories;
-  final String imageUrl;
-  final bool veg;
-  final String category; // 'breakfast' or 'dinner'
+import '../../models/menu_item.dart';
+export '../../models/menu_item.dart';
 
-  const MenuItem({
-    required this.id,
-    required this.name,
-    required this.priceCents,
-    required this.calories,
-    required this.imageUrl,
-    required this.veg,
-    required this.category,
-  });
-}
+/// Centralized menu catalog for breakfast and dinner options.
 
 /// Breakfast catalog
 const List<MenuItem> breakfastMenu = [

@@ -4,9 +4,12 @@ import 'package:flutter/material.dart';
 /// Use these in widgets when you need a specific color,
 /// otherwise prefer Theme.of(context).colorScheme.
 class AppColors {
-  // Brand
-  static const seed = Color(0xFF00897B); // Teal-ish
-  static const accent = Color(0xFFEF6C00); // Orange accent
+  // Brand Yellow
+  static const seed = Color(0xFFF59E0B); // Vibrant Golden Yellow
+  static const primaryYellow = Color(0xFFF59E0B);
+  static const primaryYellowDark = Color(0xFFD97706); // Dark amber for icons/text
+  static const lightYellow = Color(0xFFFEF3C7); // Soft light yellow for boxes/containers
+  static const accent = Color(0xFFFBBF24); // Bright Yellow accent
 
   // Semantic
   static const success = Color(0xFF2E7D32);

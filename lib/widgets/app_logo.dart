@@ -23,11 +23,21 @@ class AppLogo extends StatelessWidget {
           width: size,
           height: size,
           decoration: BoxDecoration(
-            color: scheme.primary.withOpacity(0.12),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: scheme.primary),
+            gradient: const LinearGradient(
+              colors: [Color(0xFFF59E0B), Color(0xFFFBBF24)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(14),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.amber.withValues(alpha: 0.25),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
           ),
-          child: Icon(Icons.restaurant_menu, color: scheme.primary, size: size * 0.6),
+          child: Icon(Icons.restaurant_menu, color: const Color(0xFF1E293B), size: size * 0.6),
         ),
         if (showTitle) ...[
           const SizedBox(width: 12),

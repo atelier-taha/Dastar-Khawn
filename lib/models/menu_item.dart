@@ -1,66 +1,71 @@
-/// AppUser model: basic user profile and role info.
-class AppUser {
-  final String uid;
-  final String? displayName;
-  final String? email;
-  final String? photoUrl;
-  final String role; // 'user' | 'admin'
-  final DateTime? createdAt;
+/// MenuItem model: represents a dish or meal item in the menu catalog.
+class MenuItem {
+  final String id;
+  final String name;
+  final int priceCents; // PKR in cents (e.g., 15000 => PKR 150)
+  final int calories;
+  final String imageUrl;
+  final bool veg;
+  final String category; // 'breakfast', 'dinner', 'lunch', etc.
 
-  const AppUser({
-    required this.uid,
-    this.displayName,
-    this.email,
-    this.photoUrl,
-    this.role = 'user',
-    this.createdAt,
+  const MenuItem({
+    required this.id,
+    required this.name,
+    required this.priceCents,
+    required this.calories,
+    required this.imageUrl,
+    required this.veg,
+    required this.category,
   });
 
-  bool get isAdmin => role.toLowerCase() == 'admin';
+  /// Price in whole PKR currency units
+  double get priceRs => priceCents / 100.0;
 
-  AppUser copyWith({
-    String? uid,
-    String? displayName,
-    String? email,
-    String? photoUrl,
-    String? role,
-    DateTime? createdAt,
+  MenuItem copyWith({
+    String? id,
+    String? name,
+    int? priceCents,
+    int? calories,
+    String? imageUrl,
+    bool? veg,
+    String? category,
   }) {
-    return AppUser(
-      uid: uid ?? this.uid,
-      displayName: displayName ?? this.displayName,
-      email: email ?? this.email,
-      photoUrl: photoUrl ?? this.photoUrl,
-      role: role ?? this.role,
-      createdAt: createdAt ?? this.createdAt,
+    return MenuItem(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      priceCents: priceCents ?? this.priceCents,
+      calories: calories ?? this.calories,
+      imageUrl: imageUrl ?? this.imageUrl,
+      veg: veg ?? this.veg,
+      category: category ?? this.category,
     );
   }
 
   Map<String, dynamic> toMap() {
     return {
-      'uid': uid,
-      'displayName': displayName,
-      'email': email,
-      'photoUrl': photoUrl,
-      'role': role,
-      'createdAt': createdAt?.millisecondsSinceEpoch,
+      'id': id,
+      'name': name,
+      'priceCents': priceCents,
+      'calories': calories,
+      'imageUrl': imageUrl,
+      'veg': veg,
+      'category': category,
     };
   }
 
-  factory AppUser.fromMap(Map<String, dynamic> map) {
-    return AppUser(
-      uid: map['uid'] as String,
-      displayName: map['displayName'] as String?,
-      email: map['email'] as String?,
-      photoUrl: map['photoUrl'] as String?,
-      role: (map['role'] as String?) ?? 'user',
-      createdAt: map['createdAt'] != null
-          ? DateTime.fromMillisecondsSinceEpoch(map['createdAt'] as int)
-          : null,
+  factory MenuItem.fromMap(Map<String, dynamic> map) {
+    return MenuItem(
+      id: map['id'] as String,
+      name: map['name'] as String,
+      priceCents: (map['priceCents'] as num).toInt(),
+      calories: (map['calories'] as num?)?.toInt() ?? 0,
+      imageUrl: (map['imageUrl'] as String?) ?? '',
+      veg: (map['veg'] as bool?) ?? false,
+      category: (map['category'] as String?) ?? 'general',
     );
   }
 
   @override
   String toString() =>
-      'AppUser(uid: $uid, name: $displayName, email: $email, role: $role)';
+      'MenuItem(id: $id, name: $name, priceCents: $priceCents, calories: $calories, veg: $veg, category: $category)';
 }

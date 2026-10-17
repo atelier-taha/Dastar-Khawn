@@ -1,9 +1,7 @@
-// ignore_for_file: unused_import
-import 'package:dastar_khaw_1/screens/menu/catalog.dart';
 import 'package:flutter/material.dart';
+import '../menu/catalog.dart';
 import '../../utils/my_plans_store.dart';
 import '../../utils/wallet_orders_store.dart';
-import '../../menu/catalog.dart';
 
 class CustomWeeklyPlanScreen extends StatefulWidget {
   static const routeName = '/custom-plan';
@@ -172,14 +170,8 @@ class _CustomWeeklyPlanScreenState extends State<CustomWeeklyPlanScreen> {
               const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,
-                child: ElevatedButton(
+                child: FilledButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orange,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size.fromHeight(44),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
                   child: const Text('Done'),
                 ),
               ),
@@ -262,15 +254,10 @@ class _CustomWeeklyPlanScreenState extends State<CustomWeeklyPlanScreen> {
                         )),
 
                     const SizedBox(height: 16),
-                    ElevatedButton.icon(
+                    FilledButton.icon(
                       onPressed: _save,
-                      icon: const Icon(Icons.save),
-                      label: const Text('Confirm Plan'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.orange,
-                        foregroundColor: Colors.white,
-                        minimumSize: const Size.fromHeight(48),
-                      ),
+                      icon: const Icon(Icons.check_circle_outline),
+                      label: const Text('Confirm & Save Plan'),
                     ),
                   ],
                 ),
@@ -319,7 +306,7 @@ class _TimesCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: DropdownButtonFormField<int>(
-                    value: breakfastHour,
+                    initialValue: breakfastHour,
                     isExpanded: true,
                     decoration: InputDecoration(
                       labelText: 'Breakfast time',
@@ -339,7 +326,7 @@ class _TimesCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: DropdownButtonFormField<int>(
-                    value: dinnerHour,
+                    initialValue: dinnerHour,
                     isExpanded: true,
                     decoration: InputDecoration(
                       labelText: 'Dinner time',
@@ -414,7 +401,7 @@ class _DayDropdowns extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
-              value: breakfastValue,
+              initialValue: breakfastValue,
               isExpanded: true,
               decoration: InputDecoration(
                 labelText: 'Breakfast',
@@ -429,7 +416,7 @@ class _DayDropdowns extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
-              value: dinnerValue,
+              initialValue: dinnerValue,
               isExpanded: true,
               decoration: InputDecoration(
                 labelText: 'Dinner',
@@ -483,13 +470,13 @@ class _ReceiptPill extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
-        color: scheme.surfaceVariant,
+        color: scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(12),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       child: Row(
         children: [
-          Icon(icon, color: Colors.orange),
+          Icon(icon, color: scheme.primary),
           const SizedBox(width: 8),
           Expanded(
             child: Column(

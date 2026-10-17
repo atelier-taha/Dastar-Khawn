@@ -15,32 +15,32 @@ class AdminDashboardScreen extends StatelessWidget {
       }),
       _Tile('Orders Overview', Icons.receipt_long, () {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('TODO: Implement orders overview')),
+          const SnackBar(content: Text('Orders overview coming soon')),
         );
       }),
       _Tile('Send Announcement', Icons.campaign, () {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('TODO: Implement announcements')),
+          const SnackBar(content: Text('Announcements feature coming soon')),
         );
       }),
     ];
 
-    return ListView(
-      padding: const EdgeInsets.all(12),
-      children: [
-        const Text('Admin Dashboard',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 12),
-        for (final t in tiles)
-          Card(
-            child: ListTile(
-              leading: Icon(t.icon),
-              title: Text(t.title),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: t.onTap,
+    return Scaffold(
+      appBar: AppBar(title: const Text('Admin Dashboard')),
+      body: ListView(
+        padding: const EdgeInsets.all(12),
+        children: [
+          for (final t in tiles)
+            Card(
+              child: ListTile(
+                leading: Icon(t.icon),
+                title: Text(t.title),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: t.onTap,
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
